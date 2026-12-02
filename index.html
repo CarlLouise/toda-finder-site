@@ -118,7 +118,13 @@ if(supabaseClient){
 }
 const $=id=>document.getElementById(id);
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-const stopOf=id=>STOPS.find(s=>s.id==id),count=id=>Object.values(S.waiting[id]).filter(request=>request.status=="pending").length;
+const stopOf=id=>STOPS.find(s=>s.id==id);
+const count=id=>{
+  const stationId=stopOf(id)?.stationId,waiting=stationId?S.waitingCounts?.[stationId]:null;
+  return waiting!=null&&Number.isInteger(Number(waiting))&&Number(waiting)>=0
+    ?Number(waiting)
+    :Object.values(S.waiting[id]||{}).filter(request=>request.status=="pending").length;
+};
 const total=()=>STOPS.reduce((a,s)=>a+count(s.id),0);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const currentDriver=()=>S.drivers.find(driver=>driver.id==profile?.id);
@@ -131,7 +137,7 @@ function googleMapsDirectionsUrl(origin,destination){
   if(origin)params.set("origin",`${origin.latitude},${origin.longitude}`);
   return `https://www.google.com/maps/dir/?${params}`;
 }
-function init(){S={waiting:{},drivers:[],students:[],log:[]};STOPS.forEach(s=>S.waiting[s.id]={});log("System ready.")}
+function init(){S={waiting:{},waitingCounts:{},drivers:[],students:[],log:[]};STOPS.forEach(s=>S.waiting[s.id]={});log("System ready.")}
 function log(m){S.log.unshift(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · "+m);S.log=S.log.slice(0,30)}
 function myRequest(){for(const s of STOPS){const request=S.waiting[s.id][me.id];if(request)return {...request,stopId:s.id}}return null}
 function myStop(){const request=myRequest();return request&&request.status!="rejected"?request.stopId:null}
@@ -165,6 +171,10 @@ function mapCard(){
   const locations=livePoints.length?`<div class="card" style="margin-top:10px"><h3>Live phone locations</h3>${livePoints.map(point=>`<div class="stop"><div class="n">${point.kind=="driver"?"🛺":"📍"}</div><div class="t"><b>${escapeHtml(point.label)}</b><span>${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}</span></div></div>`).join("")}</div>`:"";
   const driverGps=gpsCoordinates(driverLocation);
   const passengerGps=gpsCoordinates(studentLocation);
+  const liveMapPoint=screen=="student"?(driverGps||passengerGps):(passengerGps||driverGps);
+  const mapEmbedUrl=liveMapPoint
+    ?`https://maps.google.com/maps?q=${liveMapPoint.latitude},${liveMapPoint.longitude}&z=16&output=embed`
+    :"https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d1250!2d120.8824!3d14.1985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTTCsDExJzQ2LjQiTiAxMjDCsDUyJzUyLjAiRQ!5e0!3m2!1sen!2sph!4v1796186620315!5m2!1sen!2sph";
   const driverHasGps=Boolean(driverGps);
   const passengerHasGps=Boolean(passengerGps);
   const routeStop=stopOf(screen=="student"?(myRide?.stopId||mapFocus):(ride?.stopId||mapFocus))||STOPS[0];
@@ -181,12 +191,12 @@ function mapCard(){
   const routeNote=hasRoute
     ?"Google Maps will show the driving route line from the driver's phone to the passenger or pickup terminal."
     :"Share the driver's phone GPS to get a route line in Google Maps.";
-  return `<div class="card" style="padding:10px"><iframe class="live-map" title="Google Maps - CvSU Main Campus, Indang" src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d1250!2d120.8824!3d14.1985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTTCsDExJzQ2LjQiTiAxMjDCsDUyJzUyJzUyLjAiRQ!5e0!3m2!1sen!2sph!4v1796186620315!5m2!1sen!2sph" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div id="map-details">
+  return `<div class="card" style="padding:10px"><iframe class="live-map" title="${liveMapPoint?"Google Maps - live ride location":"Google Maps - CvSU Main Campus, Indang"}" src="${mapEmbedUrl}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div id="map-details">
   <a class="gm" href="${mapLink}" target="_blank" rel="noopener">${mapLinkText}</a>
   <div class="note">${routeNote}</div>
   <div class="note">${mapNote}</div>
   ${screen=="driver"?`<h3 style="margin-top:14px">Pickup terminal</h3><div class="map-points">${STOPS.map(s=>`<button class="map-point ${s.id==mapFocus?'active':''}" data-map-stop="${s.id}">${s.name}</button>`).join("")}</div>`:""}
-  <div class="note">The embedded map shows CvSU Main Campus. Shared phone GPS is listed above and opens as a location or directions link in Google Maps.</div>${locations}</div></div>`}
+  <div class="note">${liveMapPoint?"The map centers on the latest shared ride GPS. Only accepted ride partners can see one another's location.":"The embedded map shows CvSU Main Campus. Shared phone GPS is listed above and opens as a location or directions link in Google Maps."}</div>${locations}</div></div>`}
 function authScreen(){
   const registering=authMode=="register";
   return `<div class="top"><div class="row"><div><h1>🛺 TODA Finder</h1><p>CvSU Main Campus · Indang, Cavite</p></div><span class="pill">${registering?"REGISTER":CLOUD_MODE?"SUPABASE LIVE":"LOG IN"}</span></div><p style="margin-top:18px;font-size:15px">${registering?"Create your student or driver account":"Log in to continue"}</p></div>
@@ -325,6 +335,11 @@ function updateMapScreen(html){
   const nextParts=selectors.map(selector=>next.querySelector(selector));
   if(currentParts.some(part=>!part)||nextParts.some(part=>!part))return false;
   currentParts.forEach((part,index)=>{part.innerHTML=nextParts[index].innerHTML});
+  const currentMap=$("app").querySelector("iframe.live-map"),nextMap=next.querySelector("iframe.live-map");
+  if(currentMap&&nextMap&&currentMap.getAttribute("src")!==nextMap.getAttribute("src")){
+    currentMap.setAttribute("src",nextMap.getAttribute("src"));
+    currentMap.setAttribute("title",nextMap.getAttribute("title"));
+  }
   return true;
 }
 function render(){
@@ -541,18 +556,11 @@ async function syncPickupQueue(){
   const state=await api("/api/state");
   const signature=JSON.stringify(state);
   for(const stop of STOPS)S.waiting[stop.id]={};
+  S.waitingCounts=state.waiting_counts||{};
   if(profile.role=="student"){
     for(const request of state.queue){
       const stop=STOPS.find(item=>item.stationId==request.station_id);
       if(stop)S.waiting[stop.id][request.student_id]={via:"wifi",name:request.student_name,status:request.status||"pending",accepted_driver_id:request.accepted_driver_id||null,offered_driver_id:request.offered_driver_id||null,offered_driver_name:request.offered_driver_name||""};
-    }
-    for(const stop of STOPS){
-      const totalWaiting=Number(state.waiting_counts?.[stop.stationId]||0);
-      const ownRequest=state.queue.find(request=>request.station_id==stop.stationId);
-      const ownPending=ownRequest?.status=="pending"?1:0;
-      for(let index=0;index<Math.max(0,totalWaiting-ownPending);index++){
-        S.waiting[stop.id][`aggregate-${stop.id}-${index}`]={via:"aggregate",status:"pending"};
-      }
     }
   }else for(const request of state.queue){
     const stop=STOPS.find(item=>item.stationId==request.station_id);
