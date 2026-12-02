@@ -353,7 +353,7 @@ function setRegisterRole(role){
   $("driver-registration").required=role=="driver";
 }
 function authError(error){
-  return error?.message||"Something went wrong. Please try again.";
+  return /email rate limit exceeded/i.test(error?.message||"")?"Supabase temporarily limited verification emails. Wait before trying again, or ask the site owner to configure a custom email provider.":error?.message||"Something went wrong. Please try again.";
 }
 function filterAdminAccounts(){
   const query=adminSearch.trim().toLowerCase();
@@ -383,7 +383,7 @@ async function cloudCurrentAccount(){
     authToken="";
     const message=row.status=="rejected"
       ?"This TODA application was rejected. Contact an administrator if you believe this is an error."
-      :"Your account is waiting for admin approval.";
+      :"This older account is not active yet. New student and driver registrations are approved automatically after email confirmation. Contact the site owner to recover this account.";
     throw supabaseFailure({message,status:403});
   }
   if(!["student","driver","admin"].includes(row.role)){
@@ -424,7 +424,7 @@ async function cloudApi(path,options={}){
       }}
     });
     if(error)throw supabaseFailure(error,"Could not submit your account request.");
-    return {ok:true,message:"Check your email to verify your account. You can sign in after verification."};
+    return {ok:true,message:"Check your email to confirm your account. After confirmation, you can sign in without admin approval."};
   }
   if(path==="/api/auth/login"&&method=="POST"){
     const {data,error}=await supabaseClient.auth.signInWithPassword({email:payload.email,password:payload.password});
@@ -665,7 +665,7 @@ async function submitAuth(event){
       authMode="login";
       registerRole="student";
       serverOnline=true;
-      setAuthMessage(response.message||"Your account request was sent for admin approval.","ok");
+      setAuthMessage(response.message||"Check your email to confirm your account. After confirmation, you can sign in without admin approval.","ok");
       render();
       return;
     }
