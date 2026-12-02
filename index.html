@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TODA Finder – CvSU Indang</title>
+<style>
+:root{--b:#187a45;--b2:#115b34;--sky:rgba(237,248,231,.8);--ink:#183529;--mut:#536b5c;--line:rgba(255,255,255,.62);--g:#198754;--y:#f2c94c;--red:#e5383b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:transparent;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);isolation:isolate}
+body:before{content:"";position:fixed;inset:-12px;z-index:-1;background:url("background.png") center/cover no-repeat;filter:blur(7px) brightness(.86) saturate(.92);transform:scale(1.03)}
+#app{max-width:440px;min-height:100vh;margin:0 auto;background:rgba(255,255,255,.2);position:relative;overflow:hidden;box-shadow:0 0 48px rgba(24,70,42,.18);border-left:1px solid rgba(255,255,255,.3);border-right:1px solid rgba(255,255,255,.3)}
+#app.admin-app{max-width:1180px;overflow:visible;background:rgba(247,250,247,.94)}
+.top{background:linear-gradient(160deg,rgba(35,132,76,.82),rgba(17,91,52,.78));color:#fff;padding:18px 18px 70px;border-radius:0 0 28px 28px;border:1px solid rgba(255,255,255,.28);border-top:0;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.top.slim{padding-bottom:22px}
+.top .row{display:flex;align-items:center;gap:10px}
+.top h1{font-size:20px;margin:0}.top p{margin:4px 0 0;opacity:.85;font-size:13px}
+.back{background:rgba(255,255,255,.2);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
+.back.logout{width:auto;border-radius:12px;padding:0 12px;font-size:12px;font-weight:700}
+.pill{margin-left:auto;background:rgba(255,255,255,.2);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600}
+.body{padding:0 16px 24px}
+.pull{margin-top:-52px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{background:rgba(255,255,255,.72);border-radius:22px;padding:20px 12px;text-align:center;border:1px solid rgba(255,255,255,.82);box-shadow:0 8px 26px rgba(24,70,42,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);cursor:pointer;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:inherit;color:var(--ink)}
+.big:active{transform:scale(.97)}
+.big .ic{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;font-size:44px}
+.big b{font-size:18px}.big span{font-size:12px;color:var(--mut)}
+.card{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.82);border-radius:18px;padding:14px;margin-top:12px;box-shadow:0 6px 22px rgba(24,70,42,.13);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.card h3{margin:0 0 8px;font-size:14px}
+.cta{width:100%;border:0;background:var(--b);color:#fff;font-weight:700;font-size:18px;padding:18px;border-radius:18px;cursor:pointer;font-family:inherit;box-shadow:0 8px 18px rgba(24,122,69,.32)}
+.cta:active{transform:scale(.98)}.cta.g{background:var(--g);box-shadow:0 8px 18px rgba(25,135,84,.28)}
+.cta:disabled{opacity:.45;box-shadow:none}
+.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--b);color:#fff;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px}
+.btn.o{background:rgba(255,255,255,.72);color:var(--b);border:1.5px solid rgba(255,255,255,.86)}.btn.r{background:var(--red)}.btn.sm{padding:7px 11px;font-size:12px}
+.btn:disabled{opacity:.4}
+.stat{display:flex;gap:10px}.stat div{flex:1;background:var(--sky);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--b)}.stat span{font-size:11px;color:var(--mut)}
+.live-map{display:block;width:100%;height:300px;border:0;border-radius:14px;background:#e7efe2;overflow:hidden}
+.map-points{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.map-point{padding:9px 8px;border:1px solid rgba(255,255,255,.8);border-radius:11px;background:rgba(255,255,255,.7);color:var(--ink);font:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer}
+.map-point.active{background:var(--b);border-color:var(--b);color:#fff}
+.stop{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.stop:last-child{border:0}
+.stop .n{min-width:36px;height:36px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-weight:800}.stop .n.z{background:#f5efd3;color:var(--mut)}
+.stop .t{flex:1;min-width:0}.stop .t b{display:block;font-size:14px}.stop .t span{font-size:12px;color:var(--mut)}
+.stop.on{background:var(--sky);margin:0 -8px;padding:10px 8px;border-radius:12px}
+.status{padding:12px;border-radius:14px;margin-top:12px;font-size:14px;background:var(--sky)}
+.status.wait{background:#fff6d6}.status.ok{background:#dcf5e6}
+.tog{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.82);border-radius:14px;padding:10px 12px;margin-top:12px;box-shadow:0 6px 22px rgba(24,70,42,.13);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sw{width:50px;height:28px;border-radius:99px;background:#c9d1e3;position:relative;border:0;cursor:pointer}.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--g)}.sw.on:after{left:25px}
+a.gm{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:11px;border-radius:12px;background:rgba(255,255,255,.78);border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:13px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,select{width:100%;padding:11px;border:1px solid rgba(255,255,255,.85);border-radius:12px;font-size:14px;background:rgba(255,255,255,.76);font-family:inherit;color:var(--ink)}
+.note{font-size:11.5px;color:var(--mut);margin-top:8px;line-height:1.4}
+.log{max-height:110px;overflow:auto;font-size:11px;color:var(--mut);margin:0;padding-left:16px}
+.foot{text-align:center;margin-top:16px}.foot button{background:none;border:0;color:var(--b);font-size:12px;cursor:pointer;text-decoration:underline;font-family:inherit}
+.auth-switch{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;font-size:13px;color:var(--mut)}
+.auth-switch button{border:0;background:none;color:var(--b);font:inherit;font-weight:700;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(242,201,76,.8);outline-offset:2px}
+.admin-body{padding:24px clamp(16px,4vw,42px) 42px}
+.admin-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.admin-intro h2{margin:0;font-size:25px}.admin-intro p{margin:5px 0 0;color:var(--mut);font-size:13px}
+.admin-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.admin-metric{background:#fff;border:1px solid #e4ece6;border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(24,70,42,.06)}
+.admin-metric span{display:block;color:var(--mut);font-size:12px}.admin-metric b{display:block;margin-top:8px;color:var(--b);font-size:25px}
+.admin-panel{margin-top:18px;background:#fff;border:1px solid #e4ece6;border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(24,70,42,.06)}
+.admin-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.admin-panel-head h3{margin:0;font-size:16px}.admin-panel-head p{margin:4px 0 0;color:var(--mut);font-size:12px}
+.admin-table-wrap{overflow-x:auto}
+.admin-table{width:100%;border-collapse:collapse;min-width:700px;font-size:13px}
+.admin-table th,.admin-table td{padding:11px 10px;border-bottom:1px solid #edf1ee;text-align:left;vertical-align:middle}
+.admin-table th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.admin-table tr:last-child td{border-bottom:0}
+.admin-table .person b{display:block}.admin-table .person span{display:block;color:var(--mut);font-size:11px;margin-top:3px}
+.admin-actions{display:flex;gap:6px;white-space:nowrap}
+.admin-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.admin-toolbar input{max-width:360px}.admin-toolbar select{max-width:180px}
+.admin-tag{display:inline-flex;padding:4px 8px;border-radius:999px;background:#eef5ef;color:#316243;font-size:11px;font-weight:700;text-transform:capitalize}
+.admin-tag.pending{background:#fff4d6;color:#815c00}
+.admin-empty{text-align:center;padding:22px;color:var(--mut);font-size:13px}
+@media(max-width:720px){.admin-body{padding:18px 12px 30px}.admin-intro{align-items:flex-start;flex-direction:column}.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metric{padding:13px}.admin-metric b{font-size:22px}.admin-panel{padding:13px}.admin-toolbar{align-items:stretch;flex-direction:column}.admin-toolbar input,.admin-toolbar select{max-width:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="./supabase-config.js"></script>
+<script type="module">
+const SESSION_KEY="toda-server-token";
+const SUPABASE_CONFIG=window.TODA_SUPABASE_CONFIG||null;
+const CLOUD_MODE=Boolean(SUPABASE_CONFIG?.projectUrl&&SUPABASE_CONFIG?.publishableKey);
+let supabaseClient=null,supabaseInitError="";
+if(CLOUD_MODE){
+  try{
+    const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");
+    supabaseClient=createClient(SUPABASE_CONFIG.projectUrl,SUPABASE_CONFIG.publishableKey,{
+      auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}
+    });
+  }catch(error){
+    supabaseInitError="The hosted TODA service could not be loaded. Check your internet connection and try again.";
+    console.error("Could not load the hosted TODA client.",error);
+  }
+}
+const STOPS=[{id:1,name:"Engineering Science Building",stationId:"engineering-science",x:300,y:440,latitude:14.2001286,longitude:120.8798285},{id:2,name:"CEIT Building",stationId:"ceit",x:500,y:170,latitude:14.1996859,longitude:120.8807778}];
+let S,screen="auth",view="",me={id:"",studentId:"",rfid:"",stop:1},mapFocus=1,rStop=1,last=0;
+let profile=null,authToken=localStorage.getItem(SESSION_KEY)||"",authMode="login",registerRole="student",authMessage="",authMessageType="wait",authBusy=false,recoveryMode=false,queueError="",serverOnline=false,pollTimer=null,stateSyncBusy=false,lastStateSignature="",adminApplications=[],adminAccounts=[],adminSummary={pendingApplications:0,approvedStudents:0,approvedDrivers:0,activeRides:0},adminSearch="",adminRoleFilter="all",lastAdminSignature="";
+let gpsWatchId=null,gpsSendTimer=null,gpsLatest=null,gpsSending=false,gpsMessage="";
+if(supabaseClient){
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+    if(event=="PASSWORD_RECOVERY"){
+      recoveryMode=true;
+      authMode="login";
+      authToken=session?.access_token||"";
+      screen="auth";
+      setAuthMessage("Enter a new password for your TODA account.");
+      render();
+    }
+  });
+}
+const $=id=>document.getElementById(id);
+const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const stopOf=id=>STOPS.find(s=>s.id==id),count=id=>Object.values(S.waiting[id]).filter(request=>request.status=="pending").length;
+const total=()=>STOPS.reduce((a,s)=>a+count(s.id),0);
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const currentDriver=()=>S.drivers.find(driver=>driver.id==profile?.id);
+const normalizeRfid=value=>value.replace(/[\s:-]/g,"").toUpperCase();
+const validRfid=value=>/^[0-9A-F]{4,32}$/.test(normalizeRfid(value));
+const maskedRfid=value=>{const uid=String(value||"");return uid.length>4?`${"*".repeat(uid.length-4)}${uid.slice(-4)}`:uid};
+const gpsCoordinates=location=>location?.online&&location.latitude!=null&&location.longitude!=null&&Number.isFinite(Number(location.latitude))&&Number.isFinite(Number(location.longitude))?{latitude:Number(location.latitude),longitude:Number(location.longitude)}:null;
+function googleMapsDirectionsUrl(origin,destination){
+  const params=new URLSearchParams({api:"1",destination:`${destination.latitude},${destination.longitude}`,travelmode:"driving"});
+  if(origin)params.set("origin",`${origin.latitude},${origin.longitude}`);
+  return `https://www.google.com/maps/dir/?${params}`;
+}
+function init(){S={waiting:{},drivers:[],students:[],log:[]};STOPS.forEach(s=>S.waiting[s.id]={});log("System ready.")}
+function log(m){S.log.unshift(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · "+m);S.log=S.log.slice(0,30)}
+function myRequest(){for(const s of STOPS){const request=S.waiting[s.id][me.id];if(request)return {...request,stopId:s.id}}return null}
+function myStop(){const request=myRequest();return request&&request.status!="rejected"?request.stopId:null}
+function go(sc,v){screen=sc;view=v||"";render()}
+
+function header(title,sub,back){return `<div class="top slim"><div class="row">${back?`<button class="back ${back=="logout"?"logout":""}" ${back=="logout"?'data-logout title="Log out"':`data-back="${back}"`}>${back=="logout"?"Log out":"←"}</button>`:""}<div><h1>${title}</h1>${sub?`<p>${sub}</p>`:""}</div><span class="pill">${CLOUD_MODE?"SUPABASE LIVE":"LOCAL SERVER"}</span></div></div>`}
+function mapCard(){
+  const activeStudentRide=screen=="student"?myRequest():null;
+  const myRide=activeStudentRide?.status=="accepted"?activeStudentRide:null;
+  const assignedRides=screen=="driver"?STOPS.flatMap(stop=>Object.entries(S.waiting[stop.id])
+    .filter(([,request])=>request.status=="accepted"&&request.accepted_driver_id==profile.driver_id)
+    .map(([studentId,request])=>({...request,studentId,stopId:stop.id}))):[];
+  const ride=screen=="student"?myRide:assignedRides[0]||null;
+  const rideDriver=ride?(screen=="student"?S.drivers.find(driver=>driver.driver_id==ride.accepted_driver_id):currentDriver()):null;
+  const driverLocation=screen=="driver"?(ride?rideDriver:currentDriver()):rideDriver;
+  const studentLocation=screen=="student"?S.students.find(item=>item.id==profile?.id):ride?S.students.find(item=>item.id==ride.studentId):null;
+  const livePoints=[];
+  if(driverLocation?.online&&driverLocation.latitude!==null&&driverLocation.longitude!==null){
+    livePoints.push({kind:"driver",label:`Driver ${driverLocation.driver_id}`,latitude:Number(driverLocation.latitude),longitude:Number(driverLocation.longitude)});
+  }
+  if(studentLocation?.online&&studentLocation.latitude!==null&&studentLocation.longitude!==null){
+    livePoints.push({kind:"student",label:screen=="student"?"Your phone":"Passenger",latitude:Number(studentLocation.latitude),longitude:Number(studentLocation.longitude)});
+  }
+  const mapNote=ride
+    ?(livePoints.length==2?"Both ride partners are sharing phone GPS. Their live coordinates are listed below."
+      :livePoints.length==1?"One phone is sharing GPS. The live coordinates are listed below."
+      :"Waiting for you and your ride partner to share phone GPS.")
+    :screen=="student"
+      ?"CvSU Main Campus map. Your GPS is shared only after a driver accepts and you choose to share it."
+      :"CvSU Main Campus map. Student GPS appears only for passengers you have accepted.";
+  const locations=livePoints.length?`<div class="card" style="margin-top:10px"><h3>Live phone locations</h3>${livePoints.map(point=>`<div class="stop"><div class="n">${point.kind=="driver"?"🛺":"📍"}</div><div class="t"><b>${escapeHtml(point.label)}</b><span>${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}</span></div></div>`).join("")}</div>`:"";
+  const driverGps=gpsCoordinates(driverLocation);
+  const passengerGps=gpsCoordinates(studentLocation);
+  const driverHasGps=Boolean(driverGps);
+  const passengerHasGps=Boolean(passengerGps);
+  const routeStop=stopOf(screen=="student"?(myRide?.stopId||mapFocus):(ride?.stopId||mapFocus))||STOPS[0];
+  const routeDestination=passengerHasGps?studentLocation:routeStop;
+  const hasRoute=driverHasGps;
+  const mapLink=hasRoute
+    ?googleMapsDirectionsUrl(driverGps,routeDestination)
+    :livePoints.length
+      ?`https://www.google.com/maps/search/?api=1&query=${livePoints[0].latitude},${livePoints[0].longitude}`
+      :"https://www.google.com/maps/search/?api=1&query=Cavite+State+University+Main+Campus+Indang";
+  const mapLinkText=hasRoute
+    ?passengerHasGps?"🧭 Show route line to passenger":"🧭 Show route line to pickup terminal"
+    :livePoints.length?"📍 Open live location in Google Maps":"📍 Open CvSU in Google Maps";
+  const routeNote=hasRoute
+    ?"Google Maps will show the driving route line from the driver's phone to the passenger or pickup terminal."
+    :"Share the driver's phone GPS to get a route line in Google Maps.";
+  return `<div class="card" style="padding:10px"><iframe class="live-map" title="Google Maps - CvSU Main Campus, Indang" src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d1250!2d120.8824!3d14.1985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTTCsDExJzQ2LjQiTiAxMjDCsDUyJzUyJzUyLjAiRQ!5e0!3m2!1sen!2sph!4v1796186620315!5m2!1sen!2sph" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div id="map-details">
+  <a class="gm" href="${mapLink}" target="_blank" rel="noopener">${mapLinkText}</a>
+  <div class="note">${routeNote}</div>
+  <div class="note">${mapNote}</div>
+  ${screen=="driver"?`<h3 style="margin-top:14px">Pickup terminal</h3><div class="map-points">${STOPS.map(s=>`<button class="map-point ${s.id==mapFocus?'active':''}" data-map-stop="${s.id}">${s.name}</button>`).join("")}</div>`:""}
+  <div class="note">The embedded map shows CvSU Main Campus. Shared phone GPS is listed above and opens as a location or directions link in Google Maps.</div>${locations}</div></div>`}
+function authScreen(){
+  const registering=authMode=="register";
+  return `<div class="top"><div class="row"><div><h1>🛺 TODA Finder</h1><p>CvSU Main Campus · Indang, Cavite</p></div><span class="pill">${registering?"REGISTER":CLOUD_MODE?"SUPABASE LIVE":"LOG IN"}</span></div><p style="margin-top:18px;font-size:15px">${registering?"Create your student or driver account":"Log in to continue"}</p></div>
+  <div class="body pull"><div class="card"><h3>${registering?"Register account":"Welcome back"}</h3>
+  <div class="status ${serverOnline?"ok":"wait"}">${serverOnline?"Connected to the TODA server.":"TODA server unavailable. Check your internet connection and try again."}</div>
+  <div class="note">New student and driver accounts require admin approval before they can sign in.</div>
+  ${authMessage?`<div class="status ${authMessageType}">${escapeHtml(authMessage)}</div>`:""}
+  <form id="auth-form">
+  ${registering?`<label for="full-name">Full name</label><input id="full-name" name="fullName" autocomplete="name" maxlength="120" required>
+  <label for="register-role">Register as</label><select id="register-role" name="role"><option value="student" ${registerRole=="student"?"selected":""}>Student</option><option value="driver" ${registerRole=="driver"?"selected":""}>Driver</option></select>
+  <div id="student-fields" ${registerRole=="student"?"":"hidden"}><label for="student-id">CvSU Student ID</label><input id="student-id" name="studentId" maxlength="80" ${registerRole=="student"?"required":""}><label for="student-rfid">RFID card number</label><input id="student-rfid" name="rfidNumber" maxlength="80" autocomplete="off" ${registerRole=="student"?"required":""}></div>
+  <div id="driver-fields" ${registerRole=="driver"?"":"hidden"}><label for="driver-registration">CvSU / TODA driver registration number</label><input id="driver-registration" name="driverRegistration" maxlength="80" ${registerRole=="driver"?"required":""}></div>`:""}
+  <label for="auth-email">Email</label><input id="auth-email" name="email" type="email" autocomplete="email" required>
+  <label for="auth-password">${recoveryMode?"New password":"Password"}</label><input id="auth-password" name="password" type="password" autocomplete="${registering||recoveryMode?"new-password":"current-password"}" minlength="${registering||recoveryMode?"8":"1"}" required>
+  <button class="cta" type="submit" ${authBusy||!serverOnline?"disabled":""} style="margin-top:14px">${authBusy?"Please wait…":recoveryMode?"Update password":registering?"Register":"Log in"}</button></form>
+  ${!registering&&CLOUD_MODE&&supabaseClient&&!recoveryMode?`<div class="auth-switch"><button id="forgot-password" type="button" ${authBusy?"disabled":""}>Forgot password?</button></div>`:""}
+  ${recoveryMode?"":`<div class="auth-switch">${registering?"Already registered?":"New to TODA Finder?"}<button type="button" id="toggle-auth" ${authBusy?"disabled":""}>${registering?"Log in":"Register"}</button></div>`}
+  <div class="note">Use the same email and password to sign in. Your approved account opens the matching app.</div></div></div>`;
+}
+function adminScreen(){
+  const applications=adminApplications.length?adminApplications.map(application=>{
+    const detail=application.role=="student"
+      ?`Student ID ${escapeHtml(application.student_id)} · RFID ${escapeHtml(maskedRfid(application.rfid_number))}`
+      :`Driver registration ${escapeHtml(application.driver_registration)}`;
+    return `<tr><td class="person"><b>${escapeHtml(application.full_name)}</b><span>${escapeHtml(application.email)}</span></td><td><span class="admin-tag">${escapeHtml(application.role)}</span></td><td>${detail}</td><td>${new Date(application.created_at*1000).toLocaleDateString()}</td><td><div class="admin-actions"><button class="btn sm" data-approve="${escapeHtml(application.id)}">Approve</button><button class="btn sm r" data-reject="${escapeHtml(application.id)}">Reject</button></div></td></tr>`;
+  }).join(""):`<tr><td class="admin-empty" colspan="5">No account applications are waiting for review.</td></tr>`;
+  const accounts=adminAccounts.map(account=>{
+    const identifier=account.role=="student"?account.student_id:account.role=="driver"?`Driver ${account.driver_id||"pending"}`:"—";
+    return `<tr data-account-row data-role="${escapeHtml(account.role)}" data-search="${escapeHtml(`${account.full_name} ${account.email} ${account.role} ${account.status} ${identifier}`.toLowerCase())}"><td class="person"><b>${escapeHtml(account.full_name)}</b><span>${escapeHtml(account.email)}</span></td><td><span class="admin-tag">${escapeHtml(account.role)}</span></td><td>${escapeHtml(identifier||"—")}</td><td><span class="admin-tag ${account.status=="pending"?"pending":""}">${escapeHtml(account.status)}</span></td><td>${new Date(account.created_at*1000).toLocaleDateString()}</td></tr>`;
+  }).join("")||`<tr><td class="admin-empty" colspan="5">No accounts found.</td></tr>`;
+  return header("Administration","TODA operations and account access","logout")+`<main class="admin-body">
+  <div class="admin-intro"><div><h2>Dashboard</h2><p>Review applications and monitor registered TODA accounts.</p></div><button class="btn" id="refresh-applications">Refresh data</button></div>
+  ${queueError?`<div class="status wait">${escapeHtml(queueError)}</div>`:""}
+  <section class="admin-metrics" aria-label="Account and ride summary">
+    <div class="admin-metric"><span>Pending applications</span><b>${adminSummary.pendingApplications}</b></div>
+    <div class="admin-metric"><span>Approved students</span><b>${adminSummary.approvedStudents}</b></div>
+    <div class="admin-metric"><span>Approved drivers</span><b>${adminSummary.approvedDrivers}</b></div>
+    <div class="admin-metric"><span>Active rides</span><b>${adminSummary.activeRides}</b></div>
+    <div class="admin-metric"><span>Drivers online</span><b>${adminSummary.onlineDrivers||0}</b></div>
+  </section>
+  <section class="admin-panel"><div class="admin-panel-head"><div><h3>Account applications</h3><p>Verify submitted details before approving access.</p></div><span class="admin-tag pending">${adminApplications.length} pending</span></div>
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Applicant</th><th>Role</th><th>Submitted details</th><th>Applied</th><th>Actions</th></tr></thead><tbody>${applications}</tbody></table></div></section>
+  <section class="admin-panel"><div class="admin-panel-head"><div><h3>Account directory</h3><p>Search registered accounts and their approval status.</p></div></div>
+  <div class="admin-toolbar"><input id="admin-search" type="search" placeholder="Search name, email or ID" value="${escapeHtml(adminSearch)}" aria-label="Search accounts"><select id="admin-role-filter" aria-label="Filter by role"><option value="all" ${adminRoleFilter=="all"?"selected":""}>All roles</option><option value="student" ${adminRoleFilter=="student"?"selected":""}>Students</option><option value="driver" ${adminRoleFilter=="driver"?"selected":""}>Drivers</option><option value="admin" ${adminRoleFilter=="admin"?"selected":""}>Admins</option></select></div>
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Account</th><th>Role</th><th>Student / driver ID</th><th>Status</th><th>Created</th></tr></thead><tbody>${accounts}</tbody></table></div></section>
+  <section class="admin-panel"><div class="admin-panel-head"><div><h3>RFID terminals</h3><p>Fixed pickup stations and their configured transport.</p></div></div>
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Station</th><th>Station ID</th><th>Connection method</th><th>Device status</th></tr></thead><tbody>${STOPS.map(stop=>`<tr><td>${escapeHtml(stop.name)}</td><td>${escapeHtml(stop.stationId)}</td><td><span class="admin-tag">Wi-Fi</span></td><td>Not monitored by this local server</td></tr>`).join("")}</tbody></table></div>
+  <div class="note">Wi-Fi is selected for internet-connected terminals. Bluetooth is not enabled; a Bluetooth-only terminal needs a nearby phone gateway and cannot reach the public backend by itself.</div></section>
+  <div class="note">Privacy: RFID identifiers are masked here. Live driver locations are only shared with the passenger after a driver accepts the ride.</div>
+  </main>`;
+}
+function homeScreen(){
+  return `<div class="top"><div class="row"><div><h1>🛺 TODA Finder</h1><p>CvSU Main Campus · Indang, Cavite</p></div><span class="pill">${CLOUD_MODE?"SUPABASE LIVE":"LOCAL SERVER"}</span></div><p style="margin-top:18px;font-size:15px">Who are you?</p></div>
+  <div class="body pull"><div class="cols">
+   <button class="big" data-go="student"><div class="ic" style="background:#e7f5e9">🎓</div><b>Student</b><span>Find a tricycle</span></button>
+   <button class="big" data-go="driver"><div class="ic" style="background:#fff3cf">🛺</div><b>Driver</b><span>Find students</span></button></div>
+   <div class="foot"><button data-go="rfid">RFID reader demo (admin)</button></div></div>`}
+function studentHome(){
+  const request=myRequest();
+  return header("Hi, Student 👋","Your campus ride map","logout")+`<div class="body" style="margin-top:14px">
+  <div class="card"><h3>RFID ride request</h3><div class="note">Tap your registered card once at a Wi-Fi terminal. The terminal sends your pickup station to the nearest driver with a recent phone GPS location. This app shows the campus map and your request status.</div></div>
+  ${queueError?`<div class="status wait">${escapeHtml(queueError)}</div>`:""}
+  ${request?`<div class="status ${request.status=="accepted"?"ok":"wait"}">${request.status=="accepted"?`Driver ${escapeHtml(String(request.accepted_driver_id||""))} accepted at <b>${escapeHtml(stopOf(request.stopId).name)}</b>.`:`${request.status=="rejected"?"Your request was rejected":"Waiting for a driver"} at <b>${escapeHtml(stopOf(request.stopId).name)}</b>.`}</div>`:`<div class="status">No RFID request yet. Tap your registered card at a terminal to request a ride.</div>`}
+  <button class="cta" data-go="student" data-view="map">Open campus map</button></div>`}
+function wifiEsp32Panel(){
+  return `<div class="card"><h3>RFID · Wi-Fi terminal</h3><div class="status wait">Tap your registered card at the terminal to send a ride request. The nearest driver with a recent phone GPS location receives it and can accept or reject.</div><div class="note">The terminal uses the configured pickup station; it does not detect nearby phones by Bluetooth or Wi-Fi radio. This map shows your request status and the driver's shared location after acceptance.</div></div>`;
+}
+function studentMap(){
+  const request=myRequest();
+  const driver=request?.status=="accepted"?S.drivers.find(item=>item.driver_id==request.accepted_driver_id):null;
+  let st;
+  if(request?.status=="rejected")st=`<div class="status wait">${escapeHtml(request.offered_driver_name||"The assigned driver")} rejected your request at <b>${escapeHtml(stopOf(request.stopId).name)}</b>. Tap your RFID card again if you still need a ride.</div>`;
+  else if(request?.status=="accepted"&&driver?.online)st=`<div class="status ok">✅ Driver ${escapeHtml(String(driver.driver_id))} accepted at <b>${escapeHtml(stopOf(request.stopId).name)}</b>. Their phone location is shown on the map.</div>`;
+  else if(request?.status=="accepted")st=`<div class="status wait">✅ Driver ${escapeHtml(String(request.accepted_driver_id||""))} accepted at <b>${escapeHtml(stopOf(request.stopId).name)}</b>. Waiting for the driver's phone GPS.</div>`;
+  else if(request)st=`<div class="status wait">⏳ Your RFID request at <b>${escapeHtml(stopOf(request.stopId).name)}</b> is waiting for the assigned driver.</div>`;
+  else st=`<div class="status">No active ride request. Tap your registered RFID card at a terminal to request a ride; this page will show the status.</div>`;
+  return header("Campus map","Ride status","student-home")+`<div class="body" style="margin-top:6px"><div id="map-before">${wifiEsp32Panel()}</div>${mapCard()}<div id="map-after">${studentGpsControls(request)}${st}${queueError?`<div class="status wait">${escapeHtml(queueError)}</div>`:""}</div></div>`}
+function driverHome(){
+  const d=S.drivers.find(driver=>driver.id==profile.id)||{id:profile.id,full_name:profile.full_name,driver_id:profile.driver_id,online:false,seats:3};
+  return header("Hi, Driver 👋","Ready to pick up students?","logout")+`<div class="body" style="margin-top:14px">
+  <div class="card" style="margin-top:-6px"><div class="stat"><div><b>${total()}</b><span>students waiting</span></div><div><b>${d.driver_id}</b><span>driver ID</span></div></div>
+   <div class="status ${d.online?"ok":"wait"}">${d.online?`Phone GPS online · ${Number(d.latitude).toFixed(5)}, ${Number(d.longitude).toFixed(5)}`:"Phone GPS not shared yet."}</div></div>
+  ${driverGpsControls()}$
+  ${driverPendingRequests()}
+  ${queueError?`<div class="status wait">${escapeHtml(queueError)}</div>`:""}
+  <div style="margin-top:14px"><button class="cta g" data-go="driver" data-view="map">🔍 Find Student</button></div></div>`}
+function phoneGpsControls(role){
+  const isStudent=role==="student";
+  const gpsReady=Boolean(window.isSecureContext&&navigator.geolocation);
+  const sharing=gpsWatchId!==null;
+  let note;
+  if(!gpsReady&&!sharing){
+    note=!window.isSecureContext?"Phone GPS requires HTTPS. Geolocation is blocked on plain HTTP; open TODA using its secure HTTPS link.":"This browser does not support phone location.";
+  }else{
+    note=!window.isSecureContext?"Phone browsers require HTTPS for GPS. Open the official HTTPS TODA link.":!navigator.geolocation?"This browser does not support phone location.":gpsMessage?escapeHtml(gpsMessage):sharing?"Sharing while the app is open. Keep it in the foreground.":isStudent?"Sharing is optional and available after a driver accepts. Only that driver can see your phone location.":"Tap to share this phone's location with passengers whose rides you accepted.";
+  }
+  return `<div class="card"><h3>${isStudent?"Student":"Driver"} phone GPS</h3>
+  <button class="btn ${sharing?"r":(gpsReady?"":"gps-off")}" id="gps-toggle" style="width:100%;margin-top:10px" ${!gpsReady&&!sharing?"disabled":""}>${sharing?"Stop sharing phone GPS":gpsReady?"Share my phone GPS":"Share my phone GPS (needs HTTPS)"}</button>
+  <div class="note">${escapeHtml(note)}</div></div>`;
+}
+function driverGpsControls(){return phoneGpsControls("driver")}
+function studentGpsControls(request){return request?.status=="accepted"?phoneGpsControls("student"):""}
+function driverPendingRequests(){
+  const driverId=profile.driver_id;
+  const rows=STOPS.flatMap(stop=>Object.entries(S.waiting[stop.id]||{}).filter(([,request])=>request.status==="pending"&&(request.offered_driver_id==null||request.offered_driver_id===driverId)).map(([studentId,request])=>({...request,studentId,stopId:stop.id})));
+  if(!rows.length)return "";
+  return `<div class="card"><h3>Requests awaiting your decision</h3>${rows.map(req=>`<div class="stop"><div class="n z">0</div><div class="t"><b>${escapeHtml(req.name||"Student")}</b><span>${escapeHtml(stopOf(req.stopId).name)} Â· awaiting decision</span></div><div style="margin-left:auto;display:flex;gap:6px;margin-top:6px"><button class="btn sm" data-accept="${escapeHtml(req.studentId)}">Accept</button> <button class="btn sm r" data-reject="${escapeHtml(req.studentId)}">Decline</button></div></div>`).join("")}</div>`;
+}
+function driverMap(){
+  const d=S.drivers.find(driver=>driver.id==profile.id)||{id:profile.id,full_name:profile.full_name,driver_id:profile.driver_id,online:false,x:300,y:440,seats:3,target:null,state:"idle"};
+  const driverGps=gpsCoordinates(d);
+  const passengerRows=STOPS.flatMap(stop=>Object.entries(S.waiting[stop.id]).map(([studentId,request])=>({studentId,stop,request})))
+    .filter(item=>item.request.status!="rejected")
+    .map(item=>{
+      const accepted=item.request.status=="accepted";
+      const mine=accepted&&item.request.accepted_driver_id==profile.driver_id;
+      const status=accepted?`Accepted by Driver ${item.request.accepted_driver_id||""}`:"Awaiting your decision";
+      const passenger=S.students.find(student=>student.id==item.studentId);
+      const destination=gpsCoordinates(passenger)||item.stop;
+      const directionsUrl=googleMapsDirectionsUrl(driverGps,destination);
+      const actions=accepted?(mine?`<a class="btn sm" href="${escapeHtml(directionsUrl)}" target="_blank" rel="noopener">Show route in Google Maps</a>`:""):`<button class="btn sm" data-accept="${escapeHtml(item.studentId)}">Accept</button> <button class="btn sm r" data-reject="${escapeHtml(item.studentId)}">Decline</button>`;
+      return `<tr><td>${escapeHtml(item.request.name||"Student")}</td><td>${escapeHtml(item.stop.name)}</td><td>${status}</td><td>${actions}</td></tr>`;
+    }).join("");
+  const decisionTable=passengerRows?`<div class="card"><h3>Passenger requests</h3><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left">Student</th><th style="text-align:left">Terminal</th><th>Status</th><th>Action</th></tr></thead><tbody>${passengerRows}</tbody></table></div>`:"";
+  const rows=[...STOPS].sort((a,b)=>count(b.id)-count(a.id)||dist(d,a)-dist(d,b)).map(s=>{const c=count(s.id),mine=d.target==s.id;
+    return `<div class="stop ${mine?'on':''}"><div class="n ${c?'':'z'}">${c}</div><div class="t"><b>${s.name}</b><span>${c?c+" waiting":"nobody"}</span></div>${mine?`<b style="color:var(--g);font-size:12px">${d.state=="arrived"?"HERE":"GOING"}</b>`:`<button class="btn sm" data-gostop="${s.id}" ${c&&d.online?"":"disabled"}>Go</button>`}</div>`}).join("");
+  let act="";
+  if(d.target&&d.state=="arrived")act=`<button class="cta g" id="pick" style="margin-top:12px">✔ Picked up ${Math.min(d.seats||3,count(d.target))} student(s)</button>`;
+  else if(d.target)act=`<div class="status ok">Heading to <b>${stopOf(d.target).name}</b>…</div>`;
+  return header("Find Student",d.full_name+" · "+(d.online?"GPS online":"GPS offline"),"driver-home")+`<div class="body" style="margin-top:6px"><div id="map-before">${driverGpsControls()}</div>${mapCard()}<div id="map-after">${decisionTable}${queueError?`<div class="status wait">${escapeHtml(queueError)}</div>`:""}<div class="card"><h3>Pickup points (most students first)</h3>${rows}</div>${act}</div></div>`}
+function updateMapScreen(html){
+  const next=document.createElement("div");
+  next.innerHTML=html;
+  const selectors=[".top","#map-before","#map-details","#map-after"];
+  const currentParts=selectors.map(selector=>$("app").querySelector(selector));
+  const nextParts=selectors.map(selector=>next.querySelector(selector));
+  if(currentParts.some(part=>!part)||nextParts.some(part=>!part))return false;
+  currentParts.forEach((part,index)=>{part.innerHTML=nextParts[index].innerHTML});
+  return true;
+}
+function render(){
+  let html;
+  if(screen=="auth")html=authScreen();
+  else if(screen=="loading")html=`${header("Loading account","Please wait…")}<div class="body"><div class="card"><div class="status">Loading your account.</div></div></div>`;
+  else if(screen=="home")html=homeScreen();
+  else if(screen=="admin")html=adminScreen();
+  else if(screen=="student")html=view=="map"?studentMap():studentHome();
+  else if(screen=="driver")html=view=="map"?driverMap():driverHome();
+  else html=rfidScreen();
+  $("app").classList.toggle("admin-app",screen=="admin");
+  const mapView=(screen=="student"||screen=="driver")&&view=="map";
+  const hasMapFrame=mapView&&$("app").querySelector("iframe.live-map");
+  if(!hasMapFrame||!updateMapScreen(html))$("app").innerHTML=html;
+  bind();
+  if(screen=="admin")filterAdminAccounts();
+}
+function setAuthMessage(message,type="wait"){authMessage=message;authMessageType=type}
+function setRegisterRole(role){
+  registerRole=role;
+  const studentFields=$("student-fields"),driverFields=$("driver-fields");
+  if(!studentFields||!driverFields)return;
+  studentFields.hidden=role!="student";driverFields.hidden=role!="driver";
+  $("student-id").required=role=="student";$("student-rfid").required=role=="student";
+  $("driver-registration").required=role=="driver";
+}
+function authError(error){
+  return error?.message||"Something went wrong. Please try again.";
+}
+function filterAdminAccounts(){
+  const query=adminSearch.trim().toLowerCase();
+  document.querySelectorAll("[data-account-row]").forEach(row=>{
+    row.hidden=!(row.dataset.search.includes(query)
+      &&(adminRoleFilter=="all"||row.dataset.role==adminRoleFilter));
+  });
+}
+function supabaseFailure(error,fallback="The hosted TODA request failed."){
+  const failure=new Error(error?.message||fallback);
+  failure.status=error?.status||(error?.code=="PGRST301"?401:400);
+  return failure;
+}
+function accountFromProfile(row){
+  return {...row,created_at:Math.floor(new Date(row.created_at).getTime()/1000)};
+}
+async function cloudCurrentAccount(){
+  const {data:{user},error:authError}=await supabaseClient.auth.getUser();
+  if(authError||!user)throw supabaseFailure(authError,"Please log in to continue.");
+  const {data:row,error}=await supabaseClient.from("profiles")
+    .select("id,email,role,status,full_name,student_id,rfid_number,driver_registration,driver_id,created_at")
+    .eq("id",user.id).maybeSingle();
+  if(error)throw supabaseFailure(error,"Could not load your account.");
+  if(!row)throw supabaseFailure({message:"Your TODA profile is not available.",status:403});
+  if(row.status!="approved"){
+    await supabaseClient.auth.signOut({scope:"local"});
+    authToken="";
+    const message=row.status=="rejected"
+      ?"This TODA application was rejected. Contact an administrator if you believe this is an error."
+      :"Your account is waiting for admin approval.";
+    throw supabaseFailure({message,status:403});
+  }
+  if(!["student","driver","admin"].includes(row.role)){
+    await supabaseClient.auth.signOut({scope:"local"});
+    authToken="";
+    throw supabaseFailure({message:"Administrator account setup is incomplete. Contact the TODA administrator.",status:403});
+  }
+  return accountFromProfile(row);
+}
+async function cloudApi(path,options={}){
+  if(!supabaseClient)throw new Error(supabaseInitError||"The hosted TODA service is not configured.");
+  const method=String(options.method||"GET").toUpperCase();
+  let payload={};
+  if(options.body){
+    try{payload=JSON.parse(options.body)}
+    catch(error){throw new Error("The TODA request body is invalid.")}
+  }
+  const rpc=async(name,args={})=>{
+    const {data,error}=await supabaseClient.rpc(name,args);
+    if(error)throw supabaseFailure(error);
+    return data;
+  };
+  if(path==="/api/health"){
+    await rpc("toda_health");
+    return {ok:true,database:"supabase"};
+  }
+  if(path==="/api/auth/register"&&method=="POST"){
+    const values=payload;
+    const {error}=await supabaseClient.auth.signUp({
+      email:values.email,
+      password:values.password,
+      options:{data:{
+        role:values.role,
+        full_name:values.fullName,
+        student_id:values.role=="student"?values.studentId:null,
+        rfid_number:values.role=="student"?normalizeRfid(values.rfidNumber):null,
+        driver_registration:values.role=="driver"?values.driverRegistration:null
+      }}
+    });
+    if(error)throw supabaseFailure(error,"Could not submit your account request.");
+    return {ok:true,message:"Check your email to verify your account. Admin approval is also required before you can sign in."};
+  }
+  if(path==="/api/auth/login"&&method=="POST"){
+    const {data,error}=await supabaseClient.auth.signInWithPassword({email:payload.email,password:payload.password});
+    if(error)throw supabaseFailure(error,"Incorrect email or password.");
+    authToken=data.session?.access_token||"";
+    try{return {token:authToken,account:await cloudCurrentAccount()}}
+    catch(error){await supabaseClient.auth.signOut({scope:"local"});authToken="";throw error}
+  }
+  if(path==="/api/auth/logout"&&method=="POST"){
+    await rpc("toda_prepare_logout");
+    const {error}=await supabaseClient.auth.signOut();
+    if(error)throw supabaseFailure(error,"Could not end the hosted session.");
+    authToken="";
+    return {ok:true};
+  }
+  if(path==="/api/me")return {account:await cloudCurrentAccount()};
+  if(path==="/api/state")return await rpc("toda_get_state")||{queue:[],waiting_counts:{},drivers:[]};
+  if(path==="/api/admin/applications"){
+    const columns="id,email,role,status,full_name,student_id,rfid_number,driver_registration,driver_id,created_at";
+    const [applicationsResult,accountsResult,summaryResult]=await Promise.all([
+      supabaseClient.from("profiles").select(columns).in("role",["student","driver"]).eq("status","pending").order("created_at"),
+      supabaseClient.from("profiles").select(columns).order("created_at",{ascending:false}),
+      supabaseClient.rpc("toda_admin_summary")
+    ]);
+    if(applicationsResult.error)throw supabaseFailure(applicationsResult.error,"Could not load account applications.");
+    if(accountsResult.error)throw supabaseFailure(accountsResult.error,"Could not load the account directory.");
+    if(summaryResult.error)throw supabaseFailure(summaryResult.error,"Could not load the admin summary.");
+    return {
+      applications:(applicationsResult.data||[]).map(accountFromProfile),
+      accounts:(accountsResult.data||[]).map(accountFromProfile),
+      summary:summaryResult.data||{}
+    };
+  }
+  if(path==="/api/queue"&&method=="POST"){
+    await rpc("toda_request_pickup",{p_station_id:payload.station_id});
+    return {ok:true};
+  }
+  if(path==="/api/queue"&&method=="DELETE"){
+    await rpc("toda_cancel_pickup");
+    return {ok:true};
+  }
+  if(path==="/api/pickup"&&method=="POST"){
+    return {picked_up:await rpc("toda_complete_pickup",{p_station_id:payload.station_id})||[]};
+  }
+  if(path==="/api/driver/location"&&method=="POST"){
+    await rpc("toda_set_driver_location",{p_latitude:Number(payload.lat),p_longitude:Number(payload.lng)});
+    return {ok:true};
+  }
+  if(path==="/api/student/location"&&method=="POST"){
+    await rpc("toda_set_student_location",{p_latitude:Number(payload.lat),p_longitude:Number(payload.lng)});
+    return {ok:true};
+  }
+  if(path==="/api/ride/accept"&&method=="POST"){
+    await rpc("toda_accept_ride",{p_student_id:payload.student_id});
+    return {ok:true,status:"accepted"};
+  }
+  if(path==="/api/ride/reject"&&method=="POST"){
+    await rpc("toda_reject_ride",{p_student_id:payload.student_id});
+    return {ok:true,status:"rejected"};
+  }
+  if(path==="/api/admin/approve"&&method=="POST"){
+    await rpc("toda_admin_approve_application",{p_user_id:payload.application_id});
+    return {ok:true};
+  }
+  if(path==="/api/admin/reject"&&method=="POST"){
+    await rpc("toda_admin_reject_application",{p_user_id:payload.application_id});
+    return {ok:true};
+  }
+  if(path==="/api/demo/tap"&&method=="POST"){
+    throw new Error("RFID simulation is local-only. Use the fixed Wi-Fi terminal on the hosted service.");
+  }
+  throw new Error("TODA API route not found.");
+}
+async function api(path,options={}){
+  if(CLOUD_MODE)return cloudApi(path,options);
+  const headers={...(options.headers||{})};
+  if(options.body)headers["Content-Type"]="application/json";
+  if(authToken)headers.Authorization=`Bearer ${authToken}`;
+  let response;
+  try{response=await fetch(path,{...options,headers})}
+  catch(error){throw new Error("Cannot reach the TODA server. Check your internet connection and try again.")}
+  let result={};
+  try{result=await response.json()}
+  catch(error){throw new Error("The TODA server returned an invalid response.")}
+  if(!response.ok){const error=new Error(result.error||`Server request failed (${response.status}).`);error.status=response.status;throw error}
+  return result;
+}
+async function enterAccount(account){
+  profile=account;init();
+  if(profile.role=="admin"){
+    screen="admin";
+    queueError="";
+    try{await syncAdminApplications()}
+    catch(error){queueError=error.message||"Unable to load account requests."}
+    startRealtime();
+    startStatePolling();
+    view="";render();
+    return;
+  }
+  if(profile.role=="student"){
+    me.id=profile.id;me.studentId=profile.student_id;me.rfid=profile.rfid_number;screen="student";
+  }else if(profile.role=="driver"){
+    gpsMessage="";
+    screen="driver";
+  }else throw new Error("This account has an unsupported role.");
+  queueError="";
+  try{await syncPickupQueue()}
+  catch(error){queueError=error.message||"Unable to load the pickup queue."}
+  startRealtime();
+  startStatePolling();
+  view=profile.role=="student"||profile.role=="driver"?"map":"";render();
+}
+async function syncPickupQueue(){
+  const state=await api("/api/state");
+  const signature=JSON.stringify(state);
+  for(const stop of STOPS)S.waiting[stop.id]={};
+  if(profile.role=="student"){
+    for(const request of state.queue){
+      const stop=STOPS.find(item=>item.stationId==request.station_id);
+      if(stop)S.waiting[stop.id][request.student_id]={via:"wifi",name:request.student_name,status:request.status||"pending",accepted_driver_id:request.accepted_driver_id||null,offered_driver_id:request.offered_driver_id||null,offered_driver_name:request.offered_driver_name||""};
+    }
+    for(const stop of STOPS){
+      const totalWaiting=Number(state.waiting_counts?.[stop.stationId]||0);
+      const ownRequest=state.queue.find(request=>request.station_id==stop.stationId);
+      const ownPending=ownRequest?.status=="pending"?1:0;
+      for(let index=0;index<Math.max(0,totalWaiting-ownPending);index++){
+        S.waiting[stop.id][`aggregate-${stop.id}-${index}`]={via:"aggregate",status:"pending"};
+      }
+    }
+  }else for(const request of state.queue){
+    const stop=STOPS.find(item=>item.stationId==request.station_id);
+    if(stop)S.waiting[stop.id][request.student_id]={via:"wifi",name:request.student_name,status:request.status||"pending",accepted_driver_id:request.accepted_driver_id||null,offered_driver_id:request.offered_driver_id||null,offered_driver_name:request.offered_driver_name||""};
+  }
+  const previous=new Map(S.drivers.map(driver=>[driver.id,driver]));
+  S.drivers=state.drivers.map(driver=>{
+    const old=previous.get(driver.id);
+    const point=STOPS[(driver.driver_id-1)%STOPS.length];
+    return {...driver,name:driver.full_name,seats:3,x:old?.x??point.x,y:old?.y??point.y,target:old?.target??null,state:old?.state??"idle"};
+  });
+  S.students=Array.isArray(state.students)?state.students:[];
+  if(profile.role=="student"&&gpsWatchId!==null&&!state.queue.some(request=>request.status=="accepted"))stopPhoneGps(false);
+  const changed=signature!==lastStateSignature;
+  lastStateSignature=signature;
+  return changed;
+}
+async function syncAdminApplications(){
+  const dashboard=await api("/api/admin/applications");
+  const signature=JSON.stringify(dashboard);
+  adminApplications=dashboard.applications||[];
+  adminAccounts=dashboard.accounts||[];
+  adminSummary=dashboard.summary||adminSummary;
+  const changed=signature!==lastAdminSignature;
+  lastAdminSignature=signature;
+  return changed;
+}
+let realtimeChannel=null;
+function stopRealtime(){
+  if(realtimeChannel&&supabaseClient){
+    supabaseClient.removeChannel(realtimeChannel).then(status=>{
+      if(status!="ok")console.warn("Could not cleanly close the TODA realtime channel.",status);
+    }).catch(error=>console.warn("Could not cleanly close the TODA realtime channel.",error));
+  }
+  realtimeChannel=null;
+}
+async function refreshRealtimeState(){
+  if(!profile||stateSyncBusy)return;
+  stateSyncBusy=true;
+  try{
+    const changed=profile.role=="admin"?await syncAdminApplications():await syncPickupQueue();
+    queueError="";
+    if(changed)render();
+  }catch(error){queueError=error.message||"Unable to refresh the live TODA data.";render()}
+  finally{stateSyncBusy=false}
+}
+function startRealtime(){
+  stopRealtime();
+  if(!CLOUD_MODE||!supabaseClient||!profile)return;
+  realtimeChannel=supabaseClient.channel(`toda-${profile.id}-${Date.now()}`);
+  for(const table of ["pickup_queue","driver_locations","student_locations","profiles"]){
+    realtimeChannel.on("postgres_changes",{event:"*",schema:"public",table},()=>refreshRealtimeState());
+  }
+  realtimeChannel.subscribe(status=>{
+    if(status=="CHANNEL_ERROR"||status=="TIMED_OUT"){
+      queueError="Live updates are reconnecting; background refresh will continue.";
+      render();
+    }
+  });
+}
+function startStatePolling(){
+  clearInterval(pollTimer);
+  pollTimer=setInterval(async()=>{
+    if(!profile||stateSyncBusy)return;
+    stateSyncBusy=true;
+    try{
+      const changed=profile.role=="admin"?await syncAdminApplications():await syncPickupQueue();
+      queueError="";
+      if(changed)render();
+    }catch(error){queueError=error.message||"Unable to refresh the shared pickup queue.";render()}
+    finally{stateSyncBusy=false}
+  },CLOUD_MODE?10000:3000);
+}
+async function submitAuth(event){
+  event.preventDefault();
+  const form=new FormData(event.currentTarget);
+  const email=String(form.get("email")).trim().toLowerCase(),password=String(form.get("password"));
+  authBusy=true;setAuthMessage("");render();
+  try{
+    if(CLOUD_MODE&&recoveryMode){
+      const {error}=await supabaseClient.auth.updateUser({password});
+      if(error)throw supabaseFailure(error,"Could not update your password.");
+      recoveryMode=false;
+      authToken="";
+      await supabaseClient.auth.signOut({scope:"local"});
+      setAuthMessage("Password updated. Log in with your new password.","ok");
+      render();
+      return;
+    }
+    let response;
+    if(authMode=="login"){
+      response=await api("/api/auth/login",{method:"POST",body:JSON.stringify({email,password})});
+    }else{
+      const values={
+        email,
+        password,
+        role:String(form.get("role")),
+        fullName:String(form.get("fullName")).trim(),
+        studentId:String(form.get("studentId")||"").trim(),
+        rfidNumber:String(form.get("rfidNumber")||"").trim(),
+        driverRegistration:String(form.get("driverRegistration")||"").trim()
+      };
+      if(!values.fullName)throw new Error("Enter your full name.");
+      if(values.role=="student"&&(!values.studentId||!values.rfidNumber))throw new Error("Enter both your CvSU Student ID and RFID card number.");
+      if(values.role=="student"&&!validRfid(values.rfidNumber))throw new Error("Enter the card UID using 4–32 hexadecimal characters (colons, spaces, and hyphens are optional).");
+      if(values.role=="driver"&&!values.driverRegistration)throw new Error("Enter your CvSU / TODA driver registration number.");
+      if(!["student","driver"].includes(values.role))throw new Error("Choose a valid account type.");
+      if(password.length<8)throw new Error("Password must be at least 8 characters.");
+      response=await api("/api/auth/register",{method:"POST",body:JSON.stringify(values)});
+      authMode="login";
+      registerRole="student";
+      serverOnline=true;
+      setAuthMessage(response.message||"Your account request was sent for admin approval.","ok");
+      render();
+      return;
+    }
+    authToken=response.token;
+    if(!CLOUD_MODE)localStorage.setItem(SESSION_KEY,authToken);
+    serverOnline=true;
+    await enterAccount(response.account);
+  }catch(error){
+    if(error.message.includes("Cannot reach the TODA server"))serverOnline=false;
+    setAuthMessage(authError(error));
+    if(screen=="loading")screen="auth";
+    render();
+  }
+  finally{authBusy=false;if(screen=="auth")render()}
+}
+async function signOut(){
+  stopPhoneGps(false);
+  let signOutWarning="";
+  if(authToken)try{await api("/api/auth/logout",{method:"POST"})}
+  catch(error){signOutWarning="Server session could not be revoked; local sign-in was cleared."}
+  clearInterval(pollTimer);pollTimer=null;stopRealtime();authToken="";init();
+  try{localStorage.removeItem(SESSION_KEY)}
+  catch(error){signOutWarning="Local sign-in could not be cleared from browser storage."}
+  profile=null;me={id:"",studentId:"",rfid:"",stop:1};adminApplications=[];adminAccounts=[];adminSummary={pendingApplications:0,approvedStudents:0,approvedDrivers:0,activeRides:0};adminSearch="";adminRoleFilter="all";lastAdminSignature="";queueError="";screen="auth";view="";authMode="login";setAuthMessage(signOutWarning);render();
+}
+function stopPhoneGps(showMessage=true){
+  if(gpsWatchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(gpsWatchId);
+  gpsWatchId=null;gpsLatest=null;
+  if(gpsSendTimer!==null)clearInterval(gpsSendTimer);
+  gpsSendTimer=null;
+  if(showMessage)gpsMessage="Phone GPS sharing stopped. Your last location will expire shortly.";
+}
+async function sendPhoneLocation(){
+  if(!gpsLatest||gpsSending||!profile||!["driver","student"].includes(profile.role))return;
+  if(profile.role=="student"&&myRequest()?.status!="accepted"){stopPhoneGps(false);return}
+  gpsSending=true;
+  try{
+    const isStudent=profile.role=="student";
+    await api(isStudent?"/api/student/location":"/api/driver/location",{
+      method:"POST",body:JSON.stringify({...gpsLatest,source:"phone"})
+    });
+    if(isStudent){
+      let student=S.students.find(item=>item.id==profile.id);
+      if(!student){student={id:profile.id,full_name:profile.full_name};S.students.push(student)}
+      Object.assign(student,{latitude:gpsLatest.lat,longitude:gpsLatest.lng,online:true,received_at:Date.now()/1000});
+    }else{
+      const driver=currentDriver();
+      if(driver){driver.latitude=gpsLatest.lat;driver.longitude=gpsLatest.lng;driver.online=true;driver.location_source="phone"}
+    }
+    gpsMessage="";
+    if(screen==profile.role)render();
+  }catch(error){gpsMessage=error.message||"Unable to send phone GPS to TODA.";if(screen==profile.role)render()}
+  finally{gpsSending=false}
+}
+function startPhoneGps(){
+  if(profile?.role=="student"&&myRequest()?.status!="accepted"){
+    gpsMessage="A driver must accept your ride before you can share GPS.";
+    render();return;
+  }
+  if(!["driver","student"].includes(profile?.role))return;
+  if(!window.isSecureContext||!navigator.geolocation){gpsMessage="Open TODA using its official HTTPS link to use phone GPS.";render();return}
+  if(gpsWatchId!==null)return;
+  gpsMessage="Waiting for your phone GPS fix…";
+  gpsWatchId=navigator.geolocation.watchPosition(position=>{
+    gpsLatest={lat:position.coords.latitude,lng:position.coords.longitude};
+    sendPhoneLocation();
+  },error=>{
+    gpsMessage=error.code==1?"Location permission was denied. Allow location access in browser settings.":error.code==2?"Phone location is unavailable. Check that location services are enabled.":"Phone GPS timed out. Try again outdoors.";
+    if(error.code==1)stopPhoneGps(false);
+    if(screen==profile.role)render();
+  },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  gpsSendTimer=setInterval(sendPhoneLocation,5000);
+  render();
+}
+function rfidScreen(){
+  return header("RFID reader (test)","Use a registered student card UID","home")+`<div class="body" style="margin-top:6px"><div class="card"><label>Reader location</label><select id="rsel">${STOPS.map(s=>`<option value="${s.id}" ${s.id==rStop?"selected":""}>${s.name} (${count(s.id)})</option>`).join("")}</select>
+  <label>Card UID</label><input id="ruid" placeholder="e.g. A1B2C3D4">
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="tap">Simulate RFID tap</button><button class="btn o" id="reset">Refresh</button></div>
+  ${queueError?`<div class="status wait">${escapeHtml(queueError)}</div>`:""}
+  <div class="note">This test uses the same server queue as the physical RC522 reader.</div></div>
+  <div class="card"><h3>Activity log</h3><ol class="log">${S.log.map(item=>`<li>${item}</li>`).join("")}</ol></div></div>`}
+function bind(){
+  const gpsToggle=$("gps-toggle");
+  if(gpsToggle)gpsToggle.onclick=()=>gpsWatchId===null?startPhoneGps():(stopPhoneGps(),render());
+  const authForm=$("auth-form");
+  if(authForm)authForm.onsubmit=submitAuth;
+  if($("forgot-password"))$("forgot-password").onclick=async()=>{
+    const email=$("auth-email").value.trim().toLowerCase();
+    if(!email){setAuthMessage("Enter your account email first.");render();return}
+    authBusy=true;setAuthMessage("");render();
+    try{
+      const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+        redirectTo:`${window.location.origin}${window.location.pathname}`
+      });
+      if(error)throw supabaseFailure(error,"Could not send a password reset email.");
+      setAuthMessage("If this address has an account, password reset instructions will be emailed.","ok");
+    }catch(error){setAuthMessage(error.message||"Could not request a password reset.")}
+    finally{authBusy=false;render()}
+  };
+  const toggle=$("toggle-auth");
+  if(toggle)toggle.onclick=()=>{authMode=authMode=="login"?"register":"login";setAuthMessage("");render()};
+  const roleSelect=$("register-role");
+  if(roleSelect)roleSelect.onchange=event=>setRegisterRole(event.target.value);
+  if($("refresh-applications"))$("refresh-applications").onclick=async()=>{
+    try{await syncAdminApplications();queueError="";render()}
+    catch(error){queueError=error.message||"Unable to refresh account requests.";render()}
+  };
+  if($("admin-search"))$("admin-search").oninput=event=>{
+    adminSearch=event.target.value;
+    filterAdminAccounts();
+  };
+  if($("admin-role-filter"))$("admin-role-filter").onchange=event=>{
+    adminRoleFilter=event.target.value;
+    filterAdminAccounts();
+  };
+  document.querySelectorAll("[data-approve]").forEach(button=>button.onclick=async()=>{
+    try{
+      await api("/api/admin/approve",{method:"POST",body:JSON.stringify({application_id:button.dataset.approve})});
+      await syncAdminApplications();queueError="";render();
+    }catch(error){queueError=error.message||"Could not approve this account.";render()}
+  });
+  document.querySelectorAll("[data-reject]").forEach(button=>button.onclick=async()=>{
+    if(!window.confirm("Reject this account request and delete its submitted personal information?"))return;
+    try{
+      await api("/api/admin/reject",{method:"POST",body:JSON.stringify({application_id:button.dataset.reject})});
+      await syncAdminApplications();queueError="";render();
+    }catch(error){queueError=error.message||"Could not reject this account.";render()}
+  });
+  document.querySelectorAll("[data-logout]").forEach(button=>button.onclick=signOut);
+  document.querySelectorAll("[data-go]").forEach(button=>button.onclick=()=>go(button.dataset.go,button.dataset.view));
+  document.querySelectorAll("[data-back]").forEach(button=>button.onclick=()=>{const target=button.dataset.back;if(target=="home")go("home");else if(target=="student-home")go("student");else go("driver")});
+  document.querySelectorAll("[data-pick]").forEach(row=>row.onclick=()=>{me.stop=+row.dataset.pick;mapFocus=me.stop;render()});
+  document.querySelectorAll("[data-map-stop]").forEach(button=>button.onclick=()=>{mapFocus=+button.dataset.mapStop;if(screen=="student")me.stop=mapFocus;render()});
+  document.querySelectorAll("[data-gostop]").forEach(button=>button.onclick=()=>{const driver=currentDriver();if(!driver)return;driver.target=+button.dataset.gostop;mapFocus=driver.target;driver.state="moving";log(`${driver.full_name} accepted ${stopOf(driver.target).name}.`);render()});
+  document.querySelectorAll("[data-accept]").forEach(button=>button.onclick=async()=>{
+    try{
+      await api("/api/ride/accept",{method:"POST",body:JSON.stringify({student_id:button.dataset.accept})});
+      await syncPickupQueue();queueError="";render();
+    }catch(error){queueError=error.message||"Could not accept this passenger.";render()}
+  });
+  document.querySelectorAll("[data-reject]").forEach(button=>button.onclick=async()=>{
+    try{
+      await api("/api/ride/reject",{method:"POST",body:JSON.stringify({student_id:button.dataset.reject})});
+      await syncPickupQueue();queueError="";render();
+    }catch(error){queueError=error.message||"Could not reject this passenger.";render()}
+  });
+  if($("alert"))$("alert").onclick=async()=>{
+    try{
+      await api("/api/queue",{method:"POST",body:JSON.stringify({station_id:stopOf(me.stop).stationId})});
+      queueError="";log(`Student ${me.studentId} alerted at ${stopOf(me.stop).name}.`);await syncPickupQueue();render();
+    }catch(error){queueError=error.message||"Could not alert the pickup queue.";render()}
+  };
+  if($("cancel"))$("cancel").onclick=async()=>{
+    try{
+      await api("/api/queue",{method:"DELETE"});
+      queueError="";log("Student cancelled.");await syncPickupQueue();render();
+    }catch(error){queueError=error.message||"Could not cancel the pickup request.";render()}
+  };
+  if($("pick"))$("pick").onclick=async()=>{
+    const driver=currentDriver();
+    if(!driver)return;
+    try{
+      const {picked_up}=await api("/api/pickup",{method:"POST",body:JSON.stringify({station_id:stopOf(driver.target).stationId})});
+      log(`${driver.full_name} picked up ${picked_up.length} at ${stopOf(driver.target).name}.`);driver.target=null;driver.state="idle";queueError="";await syncPickupQueue();render();
+    }catch(error){queueError=error.message||"Could not complete the pickup.";render()}
+  };
+  if($("rsel"))$("rsel").onchange=event=>{rStop=+event.target.value};
+  if($("tap"))$("tap").onclick=async()=>{const uid=$("ruid").value.trim();if(!uid)return;try{const result=await api("/api/demo/tap",{method:"POST",body:JSON.stringify({station_id:stopOf(rStop).stationId,uid})});log(`RFID ${result.action}: ${result.student_name} at ${stopOf(rStop).name}.`);queueError="";await syncPickupQueue();render()}catch(error){queueError=error.message||"Could not process RFID tap.";render()}};
+  if($("reset"))$("reset").onclick=async()=>{try{await syncPickupQueue();queueError="";log("Server state refreshed.");render()}catch(error){queueError=error.message||"Unable to refresh server state.";render()}};
+}
+function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;let ch=false;
+  S.drivers.forEach(d=>{if(!d.online||!d.target||d.state!="moving")return;const s=stopOf(d.target);
+   if(!count(s.id)){d.target=null;d.state="idle";log(`${d.name}: stop emptied.`);ch=true;return}
+   const dd=dist(d,s),step=110*dt;if(dd<=step){d.x=s.x;d.y=s.y;d.state="arrived";log(`${d.name} arrived at ${s.name}.`);ch=true}else{d.x+=(s.x-d.x)/dd*step;d.y+=(s.y-d.y)/dd*step}});
+  if(ch)render();requestAnimationFrame(frame)}
+init();render();
+async function restoreSession(){
+  try{
+    if(CLOUD_MODE){
+      if(!supabaseClient)throw new Error(supabaseInitError||"The hosted TODA service is not configured.");
+      const {data,error}=await supabaseClient.auth.getSession();
+      if(error)throw supabaseFailure(error,"Could not restore the hosted session.");
+      authToken=data.session?.access_token||"";
+    }
+    await api("/api/health");
+    serverOnline=true;
+    if(recoveryMode){render();return}
+    if(authToken){
+      try{
+        const {account}=await api("/api/me");
+        await enterAccount(account);
+      }catch(error){
+        if(error.status==401){
+          authToken="";
+          if(CLOUD_MODE)await supabaseClient.auth.signOut({scope:"local"});
+          localStorage.removeItem(SESSION_KEY);
+          setAuthMessage("Your TODA session expired. Please log in again.");
+        }else setAuthMessage(error.message||"Unable to restore your TODA session.");
+      }
+    }
+  }catch(error){
+    serverOnline=false;
+    setAuthMessage(error.message||"Could not connect to the TODA service.");
+  }
+  render();
+}
+restoreSession();
+window.addEventListener("focus",async()=>{
+  if(!profile)return;
+  try{
+    const changed=profile.role=="admin"?await syncAdminApplications():await syncPickupQueue();
+    queueError="";
+    if(changed)render();
+  }catch(error){queueError=error.message||"Unable to refresh TODA state.";render()}
+});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
