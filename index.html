@@ -192,7 +192,7 @@ function authScreen(){
   return `<div class="top"><div class="row"><div><h1>🛺 TODA Finder</h1><p>CvSU Main Campus · Indang, Cavite</p></div><span class="pill">${registering?"REGISTER":CLOUD_MODE?"SUPABASE LIVE":"LOG IN"}</span></div><p style="margin-top:18px;font-size:15px">${registering?"Create your student or driver account":"Log in to continue"}</p></div>
   <div class="body pull"><div class="card"><h3>${registering?"Register account":"Welcome back"}</h3>
   <div class="status ${serverOnline?"ok":"wait"}">${serverOnline?"Connected to the TODA server.":"TODA server unavailable. Check your internet connection and try again."}</div>
-  <div class="note">New student and driver accounts require admin approval before they can sign in.</div>
+  <div class="note">${registering?"New student and driver accounts are approved automatically after email confirmation.":"Admin approval is not required for student and driver accounts."}</div>
   ${authMessage?`<div class="status ${authMessageType}">${escapeHtml(authMessage)}</div>`:""}
   <form id="auth-form">
   ${registering?`<label for="full-name">Full name</label><input id="full-name" name="fullName" autocomplete="name" maxlength="120" required>
@@ -204,7 +204,7 @@ function authScreen(){
   <button class="cta" type="submit" ${authBusy||!serverOnline?"disabled":""} style="margin-top:14px">${authBusy?"Please wait…":recoveryMode?"Update password":registering?"Register":"Log in"}</button></form>
   ${!registering&&CLOUD_MODE&&supabaseClient&&!recoveryMode?`<div class="auth-switch"><button id="forgot-password" type="button" ${authBusy?"disabled":""}>Forgot password?</button></div>`:""}
   ${recoveryMode?"":`<div class="auth-switch">${registering?"Already registered?":"New to TODA Finder?"}<button type="button" id="toggle-auth" ${authBusy?"disabled":""}>${registering?"Log in":"Register"}</button></div>`}
-  <div class="note">Use the same email and password to sign in. Your approved account opens the matching app.</div></div></div>`;
+  <div class="note">Use the same email and password to sign in. Verify your email before signing in to a new account.</div></div></div>`;
 }
 function adminScreen(){
   const applications=adminApplications.length?adminApplications.map(application=>{
@@ -424,7 +424,7 @@ async function cloudApi(path,options={}){
       }}
     });
     if(error)throw supabaseFailure(error,"Could not submit your account request.");
-    return {ok:true,message:"Check your email to verify your account. Admin approval is also required before you can sign in."};
+    return {ok:true,message:"Check your email to verify your account. You can sign in after verification."};
   }
   if(path==="/api/auth/login"&&method=="POST"){
     const {data,error}=await supabaseClient.auth.signInWithPassword({email:payload.email,password:payload.password});
